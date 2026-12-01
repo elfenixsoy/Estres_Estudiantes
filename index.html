@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Observatorio Estadístico: Estrés Académico — IESTP Nuñoa 2026</title>
+    <!-- Tipografías Académicas -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Lora:wght@600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <!-- Bootstrap 5.3 & Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <!-- Apache ECharts 5 -->
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- ENCABEZADO INSTITUCIONAL -->
+    <nav class="navbar navbar-expand-lg sticky-top dash-nav">
+        <div class="container-fluid px-4">
+            <a class="navbar-brand d-flex align-items-center gap-2" href="#sec-lectura">
+                <span class="brand-badge"><i class="bi bi-bar-chart-line-fill"></i></span>
+                <div>
+                    <span class="brand-title">Estudio Estrés Académico SISCO SV-21</span>
+                    <small class="d-block brand-sub">IESTP Nuñoa • Encuesta 18/11/2026 • Reanálisis 26/11/2026</small>
+                </div>
+            </a>
+
+            <div class="d-flex align-items-center gap-2">
+                <button id="themeToggle" class="btn-theme" title="Alternar Modo Claro / Oscuro">
+                    <i class="bi bi-moon-stars-fill" id="themeIcon"></i>
+                    <span class="d-none d-md-inline" id="themeText">Modo Oscuro</span>
+                </button>
+                <button class="btn-print d-none d-sm-inline-flex" onclick="window.print()">
+                    <i class="bi bi-printer"></i> Imprimir / PDF
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- NAVEGACIÓN POR PESTAÑAS DE LAS 7 HOJAS DEL EXCEL -->
+    <div class="sheet-tabs-bar sticky-top">
+        <div class="container-fluid px-4">
+            <div class="nav nav-pills flex-nowrap overflow-auto py-2 gap-2" id="sheetNav">
+                <a class="nav-link active" href="#sec-lectura"><i class="bi bi-1-circle me-1"></i>Lectura & Muestra</a>
+                <a class="nav-link" href="#sec-perfil"><i class="bi bi-2-circle me-1"></i>Perfil y Respuestas</a>
+                <a class="nav-link" href="#sec-sisco"><i class="bi bi-3-circle me-1"></i>21 Ítems SISCO</a>
+                <a class="nav-link" href="#sec-baremos"><i class="bi bi-4-circle me-1"></i>Baremos & Percentiles</a>
+                <a class="nav-link" href="#sec-descriptivos"><i class="bi bi-5-circle me-1"></i>Descriptivos & Alfa</a>
+                <a class="nav-link" href="#sec-normalidad"><i class="bi bi-6-circle me-1"></i>Normalidad</a>
+                <a class="nav-link" href="#sec-correlaciones"><i class="bi bi-7-circle me-1"></i>Correlaciones</a>
+            </div>
+        </div>
+    </div>
+
+    <main class="container-fluid px-4 py-4 max-w-dash">
+
+        <!-- KPI SUPERIORES RESUMEN -->
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-lg-3">
+                <div class="kpi-card">
+                    <span class="kpi-label">COBERTURA MATRÍCULA</span>
+                    <div class="kpi-value">92.4% <small>(109/118)</small></div>
+                    <span class="kpi-foot">106 adultos • 104 pares completos</span>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="kpi-card">
+                    <span class="kpi-label">ESTRÉS GLOBAL MEDIO</span>
+                    <div class="kpi-value text-primary-accent">60.05% <small>(±12.91)</small></div>
+                    <span class="kpi-foot">99.04% en nivel Moderado o Severo</span>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="kpi-card">
+                    <span class="kpi-label">FIABILIDAD SISCO SV-21</span>
+                    <div class="kpi-value text-success-accent">α = 0.886</div>
+                    <span class="kpi-foot">Consistencia interna alta (21 ítems)</span>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="kpi-card">
+                    <span class="kpi-label">CORRELACIÓN SIGNIFICATIVA</span>
+                    <div class="kpi-value text-danger-accent">ρ = -0.262</div>
+                    <span class="kpi-foot">Síntomas vs Rendimiento (p_Holm=0.037)</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- =====================================================================
+             HOJA 1: LECTURA Y FLUJO MUESTRAL
+             ===================================================================== -->
+        <section id="sec-lectura" class="sheet-section">
+            <div class="section-header">
+                <span class="sheet-badge">HOJA 1 DE 7 • LECTURA</span>
+                <h2>Flujo de Depuración Muestral y Estructura del Estudio</h2>
+                <p>Trazabilidad desde los 118 estudiantes matriculados en 2026 hasta los 104 pares válidos con inventario SISCO completo.</p>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-lg-6">
+                    <div class="dash-card h-100">
+                        <h5 class="card-title">Gráfico 1.1: Embudo de Participación y Validez Muestral</h5>
+                        <div id="chart-embudo" class="chart-box-md"></div>
+                        <div class="interp-box">
+                            <strong><i class="bi bi-lightbulb-fill me-1"></i>Interpretación Estadística:</strong>
+                            De los 118 estudiantes matriculados convocados, se obtuvo una tasa de respuesta sobresaliente del <strong>92.4 % (109 formularios)</strong>. Tras excluir 3 participantes menores de edad por criterio ético, la base válida quedó conformada por <strong>106 estudiantes adultos</strong>. De ellos, <strong>104 (98.11 %)</strong> declararon experimentar estrés académico y completaron los 21 ítems del SISCO SV-21, mientras que 2 estudiantes reportaron ausencia de estrés (salto de formulario sin imputación artificial).
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="dash-card h-100">
+                        <h5 class="card-title">Tabla 1.1 y 1.2: Etapas de Control y Guía de Hojas</h5>
+                        <div class="table-responsive mb-3">
+                            <table class="table table-sm table-hover dash-table" id="tabla-etapas">
+                                <thead>
+                                    <tr><th>Etapa del proceso</th><th class="text-end">n</th><th>Criterio metodológico</th></tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                        <h6 class="sub-table-title">Estructura Analítica del Informe</h6>
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover dash-table" id="tabla-guia">
+                                <thead>
+                                    <tr><th>Hoja</th><th>Población</th><th>Contenido estadístico</th></tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             HOJA 2: PERFIL Y RESPUESTAS (4 TABLAS + 4 GRÁFICOS)
+             ===================================================================== -->
+        <section id="sec-perfil" class="sheet-section">
+            <div class="section-header">
+                <span class="sheet-badge">HOJA 2 DE 7 • PERFIL Y RESPUESTAS</span>
+                <h2>Caracterización Sociodemográfica, Rendimiento, Aprendizajes e Intensidad</h2>
+                <p>Análisis integral de las 4 tablas de la hoja "Perfil y respuestas" (n = 106 adultos; n = 104 en intensidad P12).</p>
+            </div>
+
+            <!-- Fila 2A: Perfil sociodemográfico -->
+            <div class="row g-4 mb-4">
+                <div class="col-lg-7">
+                    <div class="dash-card h-100">
+                        <h5 class="card-title">Gráfico 2.1: Perfil Sociodemográfico y Académico (n = 106)</h5>
+                        <div id="chart-perfil" class="chart-box-md"></div>
+                        <div class="interp-box">
+                            <strong><i class="bi bi-lightbulb-fill me-1"></i>Interpretación:</strong>
+                            La muestra adulta está compuesta mayoritariamente por estudiantes de <strong>Contabilidad (60.38 %, n=64)</strong> frente a <strong>Computación e Informática (39.62 %, n=42)</strong>. Predomina el <strong>VI semestre (41.51 %)</strong>, el grupo etario joven de <strong>18 a 20 años (51.89 %)</strong> y la dedicación exclusiva al estudio, aunque un tercio significativo (<strong>33.02 %, n=35</strong>) combina estudios con trabajo remunerado.
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-5">
+                    <div class="dash-card h-100">
+                        <h5 class="card-title">Tabla 2.1: Distribución del Perfil (n = 106)</h5>
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover dash-table" id="tabla-perfil">
+                                <thead>
+                                    <tr><th>Característica</th><th>Categoría</th><th class="text-end">n</th><th class="text-end">%</th></tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Fila 2B: Rendimiento General P6 e Intensidad P12 -->
+            <div class="row g-4 mb-4">
+                <div class="col-lg-6">
+                    <div class="dash-card h-100">
+                        <h5 class="card-title">Gráfico 2.2: Distribución del Rendimiento General P6 (Escala 0–10, n = 106)</h5>
+                        <div id="chart-rendimiento" class="chart-box-sm"></div>
+                        <div class="interp-box">
+                            <strong><i class="bi bi-lightbulb-fill me-1"></i>Interpretación:</strong>
+                            El rendimiento general autoinformado presenta una media de <strong>5.99 puntos (DE = 2.09)</strong> y mediana de <strong>6.0</strong>. Se observa una distribución bimodal con picos en <strong>8 puntos (23.58 %, n=25)</strong> y <strong>5 puntos (18.87 %, n=20)</strong>, evidenciando una asimetría negativa (-0.52) con escasa proporción en notas sobresalientes de 9 a 10 (6.60 %).
+                        </div>
+                        <div class="table-responsive mt-3">
+                            <table class="table table-sm table-bordered dash-table text-center" id="tabla-rendimiento">
+                                <thead><tr><th>Puntaje P6</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th></tr></thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="dash-card h-100">
+                        <h5 class="card-title">Gráfico 2.3: Intensidad del Estrés Autopercibido P12 (Escala 1–5, n = 104)</h5>
+                        <div id="chart-intensidad" class="chart-box-sm"></div>
+                        <div class="interp-box">
+                            <strong><i class="bi bi-lightbulb-fill me-1"></i>Interpretación:</strong>
+                            La intensidad subjetiva del estrés alcanza una media de <strong>4.00 sobre 5 (Mediana = 4)</strong>. El <strong>68.27 % (n=71)</strong> de los estudiantes percibe su estrés en los niveles más altos: <strong>34.62 % en nivel 5 (máximo)</strong> y <strong>33.65 % en nivel 4</strong>. Ningún estudiante reportó nivel 1.
+                        </div>
+                        <div class="table-responsive mt-3">
+                            <table class="table table-sm table-hover dash-table" id="tabla-intensidad">
+                                <thead><tr><th>Nivel de Intensidad (P12)</th><th class="text-end">n</th><th class="text-end">Total</th><th class="text-end">Porcentaje</th></tr></thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Fila 2C: Aprendizajes Percibidos P7-P10 -->
+            <div class="row g-4">
+                <div class="col-lg-7">
+                    <div class="dash-card h-100">
+                        <h5 class="card-title">Gráfico 2.4: Aprendizajes Percibidos P7–P10 (Escala Likert 1–5, n = 106)</h5>
+                        <div id="chart-aprendizajes" class="chart-box-sm"></div>
+                        <div class="interp-box">
+                            <strong><i class="bi bi-lightbulb-fill me-1"></i>Interpretación:</strong>
+                            En las cuatro dimensiones de aprendizaje percibido predomina ampliamente la valoración intermedia <strong>"Moderadamente"</strong> (entre 61.3 % y 70.8 % de las respuestas). La dimensión mejor evaluada es <strong>Logro (Media = 2.96)</strong>, mientras que <strong>Aplicación práctica (Media = 2.84)</strong> concentra la mayor proporción de respuestas bajas ("Nada" o "Poco" suman 25.47 %).
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-5">
+                    <div class="dash-card h-100">
+                        <h5 class="card-title">Tabla 2.3: Frecuencias y Medias de Aprendizajes (n = 106)</h5>
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover dash-table" id="tabla-aprendizajes">
+                                <thead>
+                                    <tr><th>Dimensión</th><th class="text-end">Nada</th><th class="text-end">Poco</th><th class="text-end">Mod.</th><th class="text-end">Bast.</th><th class="text-end">Mucho</th><th class="text-end">Media</th></tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             HOJA 3: ÍTEMS SISCO SV-21 (21 ÍTEMS EN 3 DIMENSIONES)
+             ===================================================================== -->
+        <section id="sec-sisco" class="sheet-section">
+            <div class="section-header d-flex flex-column flex-md-row justify-content-between align-items-md-end">
+                <div>
+                    <span class="sheet-badge">HOJA 3 DE 7 • ÍTEMS SISCO</span>
+                    <h2>Análisis Detallado de los 21 Ítems del Inventario SISCO SV-21 (n = 104)</h2>
+                    <p>Distribución completa de frecuencias (Nunca a Siempre), media e incidencia frecuente (Casi siempre + Siempre).</p>
+                </div>
+                <div class="btn-group mt-3 mt-md-0" role="group" id="siscoFilterGroup">
+                    <button type="button" class="btn btn-sm btn-outline-primary active" data-dim="ALL">Todos (21)</button>
+                    <button type="button" class="btn btn-sm btn-outline-primary" data-dim="Estresores">Estresores (7)</button>
+                    <button type="button" class="btn btn-sm btn-outline-primary" data-dim="Síntomas">Síntomas (7)</button>
+                    <button type="button" class="btn btn-sm btn-outline-primary" data-dim="Afrontamiento">Afrontamiento (7)</button>
+                </div>
+            </div>
+
+            <div class="row g-4 mb-4">
+                <div class="col-lg-7">
+                    <div class="dash-card h-100">
+                        <h5 class="card-title">Gráfico 3.1: Perfil de Respuestas Apiladas por Ítem (Escala 0 a 5)</h5>
+                        <div id="chart-sisco-stacked" class="chart-box-lg"></div>
+                    </div>
+                </div>
+                <div class="col-lg-5">
+                    <div class="dash-card h-100">
+                        <h5 class="card-title">Gráfico 3.2: Ranking de Incidencia Frecuente (% Casi siempre + Siempre)</h5>
+                        <div id="chart-sisco-ranking" class="chart-box-lg"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dash-card mb-4">
+                <div class="interp-box mt-0 mb-3">
+                    <strong><i class="bi bi-lightbulb-fill me-1"></i>Interpretación por Dimensiones del SISCO SV-21:</strong>
+                    <ul class="mb-0 mt-1">
+                        <li><strong>Estresores (P13–P19):</strong> Los principales detonantes académicos frecuentes son el <em>Nivel de exigencia docente</em> (<strong>43.27 %</strong>, Media 3.09), la <em>Sobrecarga de tareas</em> (<strong>42.31 %</strong>, Media 3.34) y el <em>Tiempo limitado para trabajar</em> (<strong>35.58 %</strong>, Media 3.07). El carácter del profesorado muestra la menor incidencia (17.31 %).</li>
+                        <li><strong>Síntomas o Reacciones (P20–P26):</strong> Más de la mitad del alumnado experimenta frecuentemente <em>Tristeza o decaimiento</em> (<strong>52.88 %</strong>, Media 3.51), <em>Problemas de concentración</em> (<strong>51.92 %</strong>, Media 3.45), <em>Ansiedad o desesperación</em> (<strong>50.96 %</strong>, Media 3.42) y <em>Cansancio persistente</em> (<strong>49.04 %</strong>). En contraste, las reacciones conductuales externas como conflictos (12.50 %) o agresividad (16.35 %) son bajas.</li>
+                        <li><strong>Estrategias de Afrontamiento (P27–P33):</strong> Predominan recursos cognitivos y emocionales como <em>Identificar aspectos positivos</em> (<strong>44.23 %</strong>, Media 3.31), <em>Controlar las emociones</em> (<strong>43.27 %</strong>, Media 3.24) y <em>Recordar soluciones previas</em> (<strong>40.38 %</strong>), mientras que la planificación estructurada (<em>Elaborar un plan y ejecutarlo</em>) tiene menor frecuencia (30.77 %).</li>
+                    </ul>
+                </div>
+
+                <h5 class="card-title">Tabla 3.1: Matriz Completa de los 21 Ítems SISCO (n = 104)</h5>
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover dash-table" id="tabla-sisco">
+                        <thead>
+                            <tr>
+                                <th>Ítem</th><th>Dimensión</th><th>Descripción</th>
+                                <th class="text-end">Nunca</th><th class="text-end">C.Nunca</th><th class="text-end">R.Vez</th>
+                                <th class="text-end">Alg.Veces</th><th class="text-end">C.Siempre</th><th class="text-end">Siempre</th>
+                                <th class="text-end">Media</th><th class="text-end">% Frecuente</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             HOJA 4: BAREMOS Y PERCENTILES (3 TABLAS + 3 GRÁFICOS)
+             ===================================================================== -->
+        <section id="sec-baremos" class="sheet-section">
+            <div class="section-header">
+                <span class="sheet-badge">HOJA 4 DE 7 • BAREMOS</span>
+                <h2>Clasificación Diagnóstica (Barraza-Macías), Tramos y Percentiles Locales</h2>
+                <p>Niveles normativos del SISCO SV-21, cortes cuartílicos de rendimiento/aprendizaje y distribución percentilar (P10–P90).</p>
+            </div>
+
+            <div class="row g-4 mb-4">
+                <div class="col-lg-6">
+                    <div class="dash-card h-100">
+                        <h5 class="card-title">Gráfico 4.1: Clasificación según Baremo SISCO SV-21 (n = 104)</h5>
+                        <div id="chart-baremo-sisco" class="chart-box-sm"></div>
+                        <div class="interp-box">
+                            <strong><i class="bi bi-lightbulb-fill me-1"></i>Interpretación Clínica:</strong>
+                            Aplicando el baremo normativo de Barraza-Macías (2018), el <strong>99.04 % de los estudiantes presenta niveles preocupantes de estrés</strong>: <strong>69.23 % (n=72)</strong> se ubica en nivel <strong>Moderado</strong> (34–66 %) y un alarmante <strong>29.81 % (n=31)</strong> alcanza el nivel <strong>Severo</strong> (67–100 %). Apenas 1 estudiante (0.96 %) registra estrés Leve.
+                        </div>
+                        <div class="table-responsive mt-3">
+                            <table class="table table-sm table-hover dash-table" id="tabla-baremo-sisco">
+                                <thead><tr><th>Nivel</th><th>% Máx.</th><th>Suma</th><th class="text-end">n</th><th class="text-end">Porcentaje</th></tr></thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="dash-card h-100">
+                        <h5 class="card-title">Gráfico 4.2: Tramos Muestrales de Rendimiento y Aprendizajes (n = 106)</h5>
+                        <div id="chart-tramos" class="chart-box-sm"></div>
+                        <div class="interp-box">
+                            <strong><i class="bi bi-lightbulb-fill me-1"></i>Interpretación:</strong>
+                            Tanto en Rendimiento General como en Aprendizajes Percibidos, más de la mitad del alumnado se concentra en el tramo intercuartílico central (<strong>52.83 %</strong> y <strong>53.77 %</strong> respectivamente), mientras que el <strong>40.57 % (n=43)</strong> tiene un rendimiento igual o inferior a 5 puntos ($\le P25$).
+                        </div>
+                        <div class="table-responsive mt-3">
+                            <table class="table table-sm table-hover dash-table" id="tabla-tramos">
+                                <thead><tr><th>Medida</th><th>Tramo</th><th>Rango</th><th class="text-end">n</th><th class="text-end">Porcentaje</th></tr></thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dash-card">
+                <h5 class="card-title">Gráfico 4.3 y Tabla 4.3: Perfiles de Percentiles Locales (P10, P25, P50, P75, P90)</h5>
+                <div class="row g-4 align-items-center">
+                    <div class="col-lg-6">
+                        <div id="chart-percentiles" class="chart-box-sm"></div>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover dash-table" id="tabla-percentiles">
+                                <thead>
+                                    <tr><th>Medida</th><th class="text-end">n</th><th class="text-end">P10</th><th class="text-end">P25</th><th class="text-end">P50</th><th class="text-end">P75</th><th class="text-end">P90</th></tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                        <div class="interp-box">
+                            <strong><i class="bi bi-lightbulb-fill me-1"></i>Lectura Percentilar:</strong>
+                            El 10 % superior más afectado (P90) supera el <strong>75.90 %</strong> en Estrés Global y alcanza <strong>4.29 / 5.0</strong> en Síntomas, mientras que el 25 % inferior de rendimiento (P25) se sitúa en 5.0 puntos o menos.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             HOJA 5: DESCRIPTIVOS Y CONSISTENCIA INTERNA
+             ===================================================================== -->
+        <section id="sec-descriptivos" class="sheet-section">
+            <div class="section-header">
+                <span class="sheet-badge">HOJA 5 DE 7 • DESCRIPTIVOS</span>
+                <h2>Estadísticos Descriptivos, Dispersión Cuartílica y Fiabilidad (Alfa de Cronbach)</h2>
+                <p>Resumen paramétrico (Media, DE), no paramétrico (Mediana, RIC) y consistencia interna de las escalas.</p>
+            </div>
+
+            <div class="row g-4 mb-4">
+                <div class="col-lg-7">
+                    <div class="dash-card h-100">
+                        <h5 class="card-title">Gráfico 5.1: Diagrama de Caja y Bigotes (Mín, P25, Mediana, P75, Máx — Escalas 0–5)</h5>
+                        <div id="chart-boxplot" class="chart-box-sm"></div>
+                        <div class="interp-box">
+                            <strong><i class="bi bi-lightbulb-fill me-1"></i>Interpretación de Dispersión:</strong>
+                            Entre las dimensiones del SISCO (escala 0–5), <strong>Afrontamiento</strong> presenta la mediana más elevada (<strong>3.14</strong>, RIC = 0.89), superando ligeramente a Estresores (Mediana = 2.86) y Síntomas (Mediana = 2.86). No obstante, <strong>Síntomas</strong> exhibe la mayor amplitud y desviación estándar (DE = 0.94, rango 0.29 a 5.00), reflejando alta heterogeneidad clínica entre estudiantes.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-5">
+                    <div class="dash-card h-100">
+                        <h5 class="card-title">Gráfico 5.2: Consistencia Interna (Alfa de Cronbach α)</h5>
+                        <div id="chart-alfa" class="chart-box-sm"></div>
+                        <div class="interp-box">
+                            <strong><i class="bi bi-lightbulb-fill me-1"></i>Interpretación Psicométrica:</strong>
+                            Todas las escalas multi-ítem superan ampliamente el umbral psicométrico de 0.70. El instrumento global alcanza una fiabilidad excelente de <strong>α = 0.886</strong>, seguido por Síntomas (<strong>α = 0.860</strong>), Estresores (<strong>α = 0.854</strong>) y Afrontamiento (<strong>α = 0.841</strong>).
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dash-card">
+                <h5 class="card-title">Tabla 5.1: Estadísticos Descriptivos Completos y Fiabilidad</h5>
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover dash-table" id="tabla-descriptivos">
+                        <thead>
+                            <tr>
+                                <th>Medida</th><th class="text-end">n</th><th class="text-end">Media</th><th class="text-end">DE</th>
+                                <th class="text-end">Mínimo</th><th class="text-end">P25</th><th class="text-end">Mediana</th>
+                                <th class="text-end">P75</th><th class="text-end">Máximo</th><th class="text-end">Alfa (α)</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             HOJA 6: PRUEBAS DE NORMALIDAD
+             ===================================================================== -->
+        <section id="sec-normalidad" class="sheet-section">
+            <div class="section-header">
+                <span class="sheet-badge">HOJA 6 DE 7 • NORMALIDAD</span>
+                <h2>Diagnóstico de Normalidad: Shapiro–Wilk (W) y Lilliefors (D) (n = 104)</h2>
+                <p>Evaluación de bondad de ajuste con 100 000 simulaciones para fundamentar la selección de estadísticos de correlación.</p>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-lg-6">
+                    <div class="dash-card h-100">
+                        <h5 class="card-title">Gráfico 6.1: Valores p (Shapiro–Wilk y Lilliefors) vs Umbral α = 0.05</h5>
+                        <div id="chart-normalidad" class="chart-box-sm"></div>
+                        <div class="interp-box">
+                            <strong><i class="bi bi-lightbulb-fill me-1"></i>Justificación Metodológica:</strong>
+                            Mientras que <em>Estrés global (p = 0.861)</em>, <em>Afrontamiento (p = 0.278)</em> y <em>Estresores (p = 0.120)</em> siguen una distribución normal, las variables <strong>Rendimiento general (p &lt; 0.0001)</strong>, <strong>Aprendizajes percibidos (p &lt; 0.0001)</strong>, <strong>Intensidad (p &lt; 0.0001)</strong> y <strong>Síntomas (p = 0.011)</strong> rechazan la hipótesis de normalidad. En consecuencia, resulta rigurosamente obligatorio emplear pruebas no paramétricas (<strong>Rho de Spearman y Tau-b de Kendall</strong>).
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="dash-card h-100">
+                        <h5 class="card-title">Tabla 6.1: Resultados de Bondad de Ajuste y Asimetría (n = 104)</h5>
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover dash-table" id="tabla-normalidad">
+                                <thead>
+                                    <tr>
+                                        <th>Medida</th><th class="text-end">Únicos</th><th class="text-end">W</th><th class="text-end">p (W)</th>
+                                        <th class="text-end">D</th><th class="text-end">p (D)</th><th class="text-end">Asimetría</th><th>Distribución</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             HOJA 7: CORRELACIONES NO PARAMÉTRICAS
+             ===================================================================== -->
+        <section id="sec-correlaciones" class="sheet-section">
+            <div class="section-header">
+                <span class="sheet-badge">HOJA 7 DE 7 • CORRELACIONES</span>
+                <h2>Análisis Correlacional de Rangos (Spearman ρ, IC 95 %, Holm y Kendall τ-b)</h2>
+                <p>99 999 permutaciones bilaterales e intervalos de confianza bootstrap (20 000 remuestreos por pares, n = 104).</p>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-lg-6">
+                    <div class="dash-card h-100">
+                        <h5 class="card-title">Gráfico 7.1: Forest Plot de Coeficientes Rho de Spearman e IC 95 %</h5>
+                        <div id="chart-forest" class="chart-box-sm"></div>
+                        <div class="interp-box">
+                            <strong><i class="bi bi-lightbulb-fill me-1"></i>Conclusión Inferencial Principal:</strong>
+                            Se confirma una <strong>correlación inversa estadísticamente significativa entre el Estrés Global y el Rendimiento General (ρ = -0.259, IC 95 % [-0.453, -0.056], p = 0.00819)</strong>, ratificada por sensibilidad con Tau-b de Kendall (<strong>τ_b = -0.196, p = 0.00627</strong>). Al desagregar por dimensiones con corrección conservadora de Holm, los <strong>Síntomas de estrés mantienen significancia estadística directa sobre la caída del rendimiento (ρ = -0.262, p_Holm = 0.0368)</strong>. Por su parte, las estrategias de afrontamiento por sí solas no muestran asociación lineal con la nota (ρ = 0.017, p = 0.867).
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="dash-card h-100">
+                        <h5 class="card-title">Tabla 7.1: Correlaciones de Spearman (99 999 Permutaciones)</h5>
+                        <div class="table-responsive mb-3">
+                            <table class="table table-sm table-hover dash-table" id="tabla-spearman">
+                                <thead>
+                                    <tr>
+                                        <th>Par de variables</th><th class="text-end">ρ</th><th class="text-end">IC 95 %</th>
+                                        <th class="text-end">p bilateral</th><th class="text-end">p Holm</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                        <h6 class="sub-table-title">Tabla 7.2: Comprobación de Sensibilidad por Empates (Kendall τ-b)</h6>
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover dash-table" id="tabla-kendall">
+                                <thead>
+                                    <tr><th>Par de variables</th><th class="text-end">n</th><th class="text-end">Tau-b</th><th class="text-end">p bilateral</th></tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="dash-footer">
+        <div class="container-fluid px-4 max-w-dash d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
+            <span>Observatorio Estadístico • Estudio de Estrés Académico SISCO SV-21 — <strong>IESTP Nuñoa (2026)</strong></span>
+            <span>Investigador: Ing. Julio Cesar Carpio Ticona • Procesado con Python + Apache ECharts</span>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="datos.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
